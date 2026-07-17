@@ -1,98 +1,262 @@
-# Chiu-chiu-chiu
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Orbita Market — Bản demo minh bạch</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --navy: #10233F;
-    --navy-2: #16315A;
-    --orange: #FF6B1A;
-    --orange-2: #FF8A4C;
-    --bg: #F3F5F8;
-    --card: #FFFFFF;
-    --ink: #1B2333;
-    --ink-soft: #6B7385;
-    --line: #E7EAF0;
-    --green: #1AA36A;
-    --blue: #2C6BE0;
-    --red: #E24C4C;
-    --radius: 18px;
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font-family:'Inter',sans-serif;
-    display:flex; justify-content:center;
-  }
-  #app{
-    width:100%; max-width:430px; min-height:100vh;
-    background:var(--card);
-    position:relative;
-    display:flex; flex-direction:column;
-    box-shadow:0 0 40px rgba(16,35,63,0.08);
-  }
-  .screen{ display:none; flex:1; flex-direction:column; padding-bottom:78px; }
-  .screen.active{ display:flex; }
+# astro-og-canvas
 
-  /* ---------- LOGIN ---------- */
-  #login.screen.active{ justify-content:center; padding:40px 28px; }
-  .brand{
-    font-family:'Poppins',sans-serif; font-weight:800; font-size:30px;
-    color:var(--orange); text-align:center; letter-spacing:-0.5px;
-  }
-  .brand-sub{ text-align:center; color:var(--ink-soft); font-size:13px; margin-top:4px; letter-spacing:1.5px; text-transform:uppercase;}
-  .welcome-title{ font-family:'Poppins',sans-serif; font-weight:700; font-size:22px; text-align:center; margin:28px 0 4px; }
-  .welcome-sub{ text-align:center; color:var(--ink-soft); font-size:14px; margin-bottom:28px;}
-  .field{
-    display:flex; align-items:center; gap:10px;
-    border:1.5px solid var(--line); border-radius:12px;
-    padding:14px 16px; margin-bottom:14px; background:#FAFBFC;
-  }
-  .field input{ border:none; background:transparent; outline:none; width:100%; font-size:15px; font-family:'Inter',sans-serif;}
-  .field svg{ flex-shrink:0; opacity:0.5; }
-  .btn-primary{
-    width:100%; border:none; border-radius:12px; padding:15px;
-    background:linear-gradient(135deg,var(--orange),var(--orange-2));
-    color:#fff; font-weight:700; font-size:15px; letter-spacing:0.5px;
-    cursor:pointer; font-family:'Inter',sans-serif;
-  }
-  .link-row{ text-align:center; margin-top:18px; font-size:13.5px; color:var(--ink-soft);}
-  .link-row a{ color:var(--orange); font-weight:600; text-decoration:none;}
-  .notice{
-    margin-top:24px; background:#FFF3EA; border:1px solid #FFDCC0; border-radius:12px;
-    padding:12px 14px; font-size:12.5px; color:#8A4A10; line-height:1.5;
-  }
+This package provides utlities to generate OpenGraph images for the pages on your Astro site.
 
-  /* ---------- HEADER (home) ---------- */
-  .topbar{
-    background:linear-gradient(135deg,var(--navy),var(--navy-2));
-    padding:18px 20px 22px; color:#fff;
-  }
-  .topbar .brand{ color:#fff; text-align:left; font-size:22px;}
-  .hero-banner{
-    margin:0 20px -30px; border-radius:16px; overflow:hidden; position:relative; height:150px;
-    background:linear-gradient(160deg,#3a5a3f,#1c2f22);
-  }
-  .hero-banner::after{
-    content:"ORBITA MARKET"; position:absolute; left:16px; bottom:14px; color:#fff;
-    font-family:'Poppins',sans-serif; font-weight:800; font-size:22px; letter-spacing:1px;
-  }
-  .content{ padding:44px 20px 20px; }
-  .desc-text{ text-align:center; color:var(--ink-soft); font-size:13.5px; line-height:1.6; margin-bottom:18px;}
-  .cta-blue{
-    width:100%; border:none; border-radius:14px; padding:16px;
-    background:var(--blue); color:#fff; font-weight:700; font-size:16px;
-    letter-spacing:1px; cursor:pointer; margin-bottom:18px;
-  }
-  .stats-card{
-    background:#F6F8FC; border:1px solid var(--line); border-radius:16px; padding:18px;
-  }
-  .stats-card h4{ display:flex; align-items:center; gap:8px; margin:0 0 14px; font-size:14.5px; color:var(--blue);}
-  .stat-row{ text-align:center; margin-bottom:16px; }
-  .stat-row .label{ font-size:12.5px; color:var(--ink-soft); margin-bottom:2px;}
-  .
+## Installation
+
+```shell
+npm i astro-og-canvas
+```
+
+**Using `pnpm`?** `pnpm` users will also need to install `canvaskit-wasm` as a direct dependency:
+
+```shell
+pnpm i canvaskit-wasm
+```
+
+## Usage
+
+### Creating an OpenGraph image endpoint
+
+1. Create a new file in your `src/pages/` directory. For example, `src/pages/open-graph/[...route].ts`.
+
+2. Use the `OGImageRoute` helper to create `getStaticPaths` and `GET` functions for you:
+
+   ```js
+   // src/pages/open-graph/[...route].ts
+
+   import { OGImageRoute } from 'astro-og-canvas';
+
+   export const { getStaticPaths, GET } = await OGImageRoute({
+     // A collection of pages to generate images for.
+     // The keys of this object are used to generate the path for that image.
+     // In this example, we generate one image at `/open-graph/example.png`.
+     pages: {
+      'example': {
+        title: 'Example Page',
+        description: 'Description of this page shown in smaller text',
+      }
+     },
+
+     // For each page, this callback will be used to customize the OpenGraph image.
+     getImageOptions: (path, page) => ({
+       title: page.title,
+       description: page.description,
+       logo: {
+         path: './src/astro-docs-logo.png',
+       },
+       // There are a bunch more options you can use here!
+     }),
+   });
+   ```
+
+#### Generating `pages` from a content collection
+
+If you want to generate images for every file in a content collection, use `getCollection()` to load your content entries and convert the entries array to an object.
+
+The following example assumes a content collection schema with `title` and `description` keys in the frontmatter.
+
+```js
+import { getCollection } from 'astro:content';
+import { OGImageRoute } from 'astro-og-canvas';
+
+const collectionEntries = await getCollection('my-collection');
+
+// Map the array of content collection entries to create an object.
+// Converts [{ id: 'post.md', data: { title: 'Example', description: '' } }]
+// to { 'post.md': { title: 'Example', description: '' } }
+const pages = Object.fromEntries(collectionEntries.map(({ slug, data }) => [slug, data]));
+
+export const { getStaticPaths, GET } = await OGImageRoute({
+  pages: pages,
+
+  getImageOptions: (path, page) => ({
+    title: page.title,
+    description: page.description,
+  }),
+});
+```
+
+#### Generating `pages` from Markdown files
+
+If you have a folder of Markdown files with `title` and `description` fields in their frontmatter, use `import.meta.glob()` to load and pass these to the `pages` option of `OGImageRoute`.
+
+In the following example, every Markdown file in the project’s `src/pages/` directory is loaded and will have an image generated for them:
+
+```js
+import { OGImageRoute } from 'astro-og-canvas';
+
+export const { getStaticPaths, GET } = await OGImageRoute({
+  // Pass the glob result to pages
+  pages: await import.meta.glob('/src/pages/**/*.md', { eager: true }),
+
+  // Extract `title` and `description` from the glob result’s `frontmatter` property
+  getImageOptions: (path, page) => ({
+    title: page.frontmatter.title,
+    description: page.frontmatter.description,
+  }),
+
+  // ...
+});
+```
+
+#### Generating `pages` from other data sources
+
+`pages` can be any object you want. Its keys are used to generate the final route, but other than this, how you use it is up to you, so you can generate images from any data you like.
+
+<details>
+<summary>Pokémon API example</summary>
+
+The following example fetches some data about Pokémon using the [PokéAPI](https://pokeapi.co/) and then uses that to generate images:
+
+```js
+import { OGImageRoute } from 'astro-og-canvas';
+
+// Fetch first 20 Pokémon from the PokéAPI.
+const { results } = await fetch('https://pokeapi.co/api/v2/pokemon/').then((res) => res.json());
+// Fetch details for each Pokémon.
+const pokemon = {};
+for (const { url } of results) {
+  const details = await fetch(url).then((res) => res.json());
+  pokemon[details.name] = details;
+}
+
+export const { getStaticPaths, GET } = await OGImageRoute({
+  pages: pokemon,
+
+  getImageOptions: (path, page) => ({
+    title: page.name,
+    description: `Pokémon #${page.order}`,
+  }),
+});
+```
+
+</details>
+
+### Image Options
+
+Your `getImageOptions` callback should return an object configuring the image to render. Almost all options are optional.
+
+```ts
+export interface OGImageOptions {
+  /** Page title. */
+  title: string;
+
+  /** Short page description. */
+  description?: string;
+
+  /** Writing direction. Default: `'ltr'`. Set to `'rtl'` for Arabic, Hebrew, etc. */
+  dir?: 'rtl' | 'ltr';
+
+  /** Optional site logo. Displayed at the top of the card. */
+  logo?: {
+    /** Path to the logo image file, e.g. `'./src/logo.png'` */
+    path: string;
+
+    /**
+     * Size to display logo at.
+     * - `undefined` — Use original image file dimensions. (Default)
+     * - `[width]` — Resize to the specified width, height will be
+     *               resized proportionally.
+     * - `[width, height]` — Resized to the specified width and height.
+     */
+    size?: [width?: number, height?: number];
+  };
+
+  /**
+   * Array of `[R, G, B]` colors to use in the background gradient,
+   * e.g. `[[255, 0, 0], [0, 0, 255]]` (red to blue).
+   * For a solid color, only include a single color, e.g. `[[0, 0, 0]]`
+   */
+  bgGradient?: RGBColor[];
+
+  /** Border config. Highlights a single edge of the image. */
+  border?: {
+    /** RGB border color, e.g. `[0, 255, 0]`. */
+    color?: RGBColor;
+
+    /** Border width. Default: `0`. */
+    width?: number;
+
+    /** Side of the image to draw the border on. Inline start/end respects writing direction. */
+    side?: LogicalSide;
+  };
+
+  /** Optional background image. */
+  bgImage?: {
+    /** Path to the background image file, e.g. `'./src/background.png'`. */
+    path: string;
+
+    /** How the background image should resize to fit the container. (Default: `'none'`) */
+    fit?: 'cover' | 'contain' | 'none' | 'fill';
+
+    /**
+     * How the background image should be positioned in the container. (Default: `'center'`)
+     *
+     * The value is either a shorthand for both block and inline directions, e.g. `'center'`,
+     * or a tuple of `[blockPosition, inlinePosition]`, e.g. `['end', 'center']`.
+     */
+    position?: LogicalPosition | [LogicalPosition, LogicalPosition];
+  };
+
+  /** Amount of padding between the image edge and text. Default: `60`. */
+  padding?: number;
+
+  /** Font styles. */
+  font?: {
+    /** Font style for the page title. */
+    title?: FontConfig;
+
+    /** Font style for the page description. */
+    description?: FontConfig;
+  };
+
+  /**
+   * Array of font URLs or file paths to load and use when rendering text,
+   * e.g. `['./src/fonts/local-font.ttf', 'https://example.com/cdn/remote-font.ttf']`
+   * Local font paths are specified relative to your project’s root.
+   */
+  fonts?: string[];
+
+  /**
+   * Directory to cache images in across builds.
+   * Default: `./node_modules/.astro-og-canvas`
+   * Set to `false` to disable caching.
+   */
+  cacheDir?: string | false;
+}
+```
+
+#### `FontConfig`
+
+```ts
+export interface FontConfig {
+  /** RGB text color. Default: `[255, 255, 255]` */
+  color?: RGBColor;
+
+  /** Font size. Title default is `70`, description default is `40`. */
+  size?: number;
+
+  /** Font weight. Make sure you provide a URL for the matching font weight. */
+  weight?: Exclude<keyof CanvasKit['FontWeight'], 'values'>;
+
+  /** Line height, a.k.a. leading. */
+  lineHeight?: number;
+
+  /**
+   * Font families to use to render this text. These must be loaded using the
+   * top-level `fonts` config option.
+   *
+   * Similar to CSS, this operates as a “font stack”. The first family in the
+   * list will be preferred with next entries used if a glyph isn’t in earlier
+   * families. Useful for providing fallbacks for different alphabets etc.
+   *
+   * Example: `['Noto Sans', 'Noto Sans Arabic']`
+   */
+  families?: string[];
+}
+```
+
+## License
+
+MIT
